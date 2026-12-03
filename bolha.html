@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Xadrez</title>
+<style>
+  /* A janela é transparente; só o círculo aparece. A folga em volta existe
+     para a sombra não ser cortada pela borda da janela. */
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: transparent;
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body {
+    display: grid;
+    place-items: center;
+  }
+
+  #bolha {
+    position: relative;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #131f24;
+    box-shadow: 0 0 0 1px #37464f, 0 2px 6px rgba(0, 0, 0, .45);
+    display: grid;
+    place-items: center;
+    transition: transform .14s ease, box-shadow .14s ease;
+  }
+
+  #bolha:hover {
+    transform: scale(1.07);
+    box-shadow: 0 0 0 1px #58a700, 0 4px 12px rgba(0, 0, 0, .5);
+  }
+
+  #bolha.arrastando {
+    transform: scale(1.02);
+    transition: none;
+  }
+
+  svg { display: block; }
+
+  /* Pontinho verde: é a sua vez numa partida em andamento. */
+  #vez {
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #58cc02;
+    box-shadow: 0 0 0 1.5px #131f24;
+    pointer-events: none;
+  }
+  #vez[hidden] { display: none; }
+</style>
+</head>
+<body>
+  <div id="bolha" title="Xadrez">
+    <!-- Cavalo de xadrez, desenhado para o app -->
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#c9d6dc" d="M6.5 21.5h11.5v-2.3c0-1.1-.5-1.9-1.3-2.7-.9-.9-1.2-2-.8-3.2l1.5-3.9c.4-1-.1-2-1-2.6l-2-1.3-.6-2-1.7 1.3C8.7 5.3 6.4 7.9 5.7 11.3l-.4 1.9c-.2.8.4 1.5 1.2 1.5h1.6l2.4-1.8c.5-.3 1 0 1.1.5-1.9 1.4-3.3 3.1-3.9 5-.4.9-.8 1.9-.7 3.1z"/>
+      <circle cx="12.6" cy="8.2" r=".9" fill="#131f24"/>
+    </svg>
+    <span id="vez" hidden></span>
+  </div>
+
+<script>
+  // Clique traz a janela de volta; arrastar reposiciona a bolha.
+  // Não dá para usar -webkit-app-region: drag porque regiões de arraste
+  // engolem os eventos de mouse, e aí o clique para expandir não chega.
+  const alvo = document.getElementById('bolha');
+  const LIMIAR = 4; // px de folga antes de considerar que virou arraste
+  const api = window.bolhaAPI;
+
+  let arrastando = false;
+  let moveu = false;
+  let ultimoX = 0;
+  let ultimoY = 0;
+
+  document.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    arrastando = true;
+    moveu = false;
+    ultimoX = e.screenX;
+    ultimoY = e.screenY;
+    // continua recebendo os eventos mesmo se o ponteiro sair da janelinha
+    e.target.setPointerCapture?.(e.pointerId);
+  });
+
+  document.addEventListener('pointermove', (e) => {
+    if (!arrastando) return;
+    const dx = e.screenX - ultimoX;
+    const dy = e.screenY - ultimoY;
+    if (!moveu && Math.hypot(dx, dy) > LIMIAR) {
+      moveu = true;
+      alvo.classList.add('arrastando');
+    }
+    if (!moveu) return;
+    api && api.mover(dx, dy);
+    ultimoX = e.screenX;
+    ultimoY = e.screenY;
+  });
+
+  document.addEventListener('pointerup', (e) => {
+    if (!arrastando) return;
+    arrastando = false;
+    alvo.classList.remove('arrastando');
+    e.target.releasePointerCapture?.(e.pointerId);
+    if (!api) return;
+    if (moveu) api.fixarPosicao();
+    else api.expandir();
+  });
+
+  const vez = document.getElementById('vez');
+  api && api.aoMudarEstado(({ suaVez }) => {
+    vez.hidden = !suaVez;
+    alvo.title = suaVez ? 'Xadrez: sua vez' : 'Xadrez';
+  });
+</script>
+</body>
+</html>

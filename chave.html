@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Chave da IA</title>
+<style>
+  body {
+    margin: 0;
+    padding: 18px 20px;
+    background: #131f24;
+    color: #dce6eb;
+    font: 14px/1.45 system-ui, sans-serif;
+  }
+  h1 { margin: 0 0 6px; font-size: 16px; color: #f1f7fb; }
+  p { margin: 0 0 12px; color: #a0b2bb; font-size: 13px; }
+  .abas { display: flex; gap: 8px; margin-bottom: 10px; }
+  .aba {
+    flex: 1;
+    padding: 8px 10px;
+    border: 2px solid #37464f;
+    border-radius: 12px;
+    background: #1a2a31;
+    color: #dce6eb;
+    text-align: left;
+    cursor: pointer;
+    font: inherit;
+  }
+  .aba strong { display: block; font-size: 14px; }
+  .aba span { font-size: 12px; color: #8a9ba4; }
+  .aba.ativa { border-color: #58a700; background: #1f3a1a; }
+  input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 9px 10px;
+    border: 2px solid #37464f;
+    border-radius: 10px;
+    background: #1a2a31;
+    color: #f1f7fb;
+    font: 13px ui-monospace, Consolas, monospace;
+  }
+  input:focus { outline: none; border-color: #58a700; }
+  .botoes { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  button.acao {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 10px;
+    background: #58a700;
+    color: #fff;
+    font: 700 13px system-ui, sans-serif;
+    cursor: pointer;
+  }
+  button.secundario { background: #37464f; }
+  #estado { margin-top: 10px; min-height: 36px; font-size: 13px; }
+  .ok { color: #79e01f; }
+  .erro { color: #ff7a7a; }
+</style>
+</head>
+<body>
+  <h1>Chave da IA que explica os lances</h1>
+  <div class="abas">
+    <button class="aba" data-provedor="gemini"><strong>Gemini</strong><span>Google · tem plano gratuito</span></button>
+    <button class="aba" data-provedor="claude"><strong>Claude</strong><span>Anthropic · API paga</span></button>
+  </div>
+  <p id="ajuda"></p>
+  <input id="valor" type="password" autocomplete="off" spellcheck="false">
+  <div class="botoes">
+    <button id="salvar" class="acao">Salvar e usar</button>
+    <button id="usar" class="acao secundario">Usar a chave já salva</button>
+    <button id="remover" class="acao secundario">Remover</button>
+  </div>
+  <div id="estado"></div>
+<script>
+  const AJUDA = {
+    gemini: { texto: 'Crie uma chave grátis em aistudio.google.com (Get API key). No plano gratuito há limite de pedidos por minuto e por dia, e o Google pode usar o que é enviado para melhorar os produtos dele.', exemplo: 'AIza...' },
+    claude: { texto: 'Crie uma chave em console.anthropic.com (é diferente da assinatura do claude.ai e precisa de créditos). Custa cerca de 1 centavo de dólar por explicação.', exemplo: 'sk-ant-...' },
+  };
+  const NOME = { gemini: 'Gemini', claude: 'Claude' };
+  let escolhido = 'gemini';
+  let status = null;
+
+  const estado = document.getElementById('estado');
+  const mostrar = (texto, classe) => { estado.textContent = texto; estado.className = classe || ''; };
+
+  function desenhar() {
+    for (const b of document.querySelectorAll('.aba')) b.classList.toggle('ativa', b.dataset.provedor === escolhido);
+    document.getElementById('ajuda').textContent = AJUDA[escolhido].texto;
+    document.getElementById('valor').placeholder = AJUDA[escolhido].exemplo;
+    if (!status) return;
+    const s = status[escolhido];
+    const tem = s && (s.salva || s.ambiente);
+    document.getElementById('usar').hidden = !tem || status.ativo === escolhido;
+    document.getElementById('remover').hidden = !(s && s.salva);
+    const em = status.ativo ? `Em uso agora: ${NOME[status.ativo]}.` : 'Nenhuma IA configurada ainda.';
+    const desta = s && s.salva ? `Há uma chave do ${NOME[escolhido]} salva.` :
+      s && s.ambiente ? `Sem chave salva do ${NOME[escolhido]}; há uma na variável do sistema.` :
+      `Nenhuma chave do ${NOME[escolhido]}.`;
+    mostrar(`${em} ${desta}`, status.ativo ? 'ok' : '');
+  }
+
+  async function atualizar() {
+    status = await window.chave.status();
+    if (status && status.ativo && !atualizar.feito) { escolhido = status.ativo; atualizar.feito = true; }
+    desenhar();
+  }
+
+  for (const b of document.querySelectorAll('.aba')) {
+    b.addEventListener('click', () => { escolhido = b.dataset.provedor; desenhar(); });
+  }
+
+  document.getElementById('salvar').addEventListener('click', async () => {
+    const campo = document.getElementById('valor');
+    if (!campo.value.trim()) { mostrar('Cole a chave no campo.', 'erro'); return; }
+    const r = await window.chave.salvar(escolhido, campo.value);
+    if (!r.ok) { mostrar(r.erro, 'erro'); return; }
+    campo.value = '';
+    await atualizar();
+    mostrar(`Chave do ${NOME[escolhido]} salva. As próximas explicações já usam ela.`, 'ok');
+  });
+
+  document.getElementById('usar').addEventListener('click', async () => {
+    await window.chave.usar(escolhido);
+    atualizar();
+  });
+
+  document.getElementById('remover').addEventListener('click', async () => {
+    const r = await window.chave.salvar(escolhido, '');
+    if (r.ok) atualizar();
+    else mostrar(r.erro, 'erro');
+  });
+
+  atualizar();
+</script>
+</body>
+</html>

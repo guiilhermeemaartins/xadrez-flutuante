@@ -1,0 +1,45 @@
+{
+  "name": "xadrez-flutuante",
+  "version": "0.1.0",
+  "description": "Xadrez do Duolingo numa janela flutuante, com um coach que explica as jogadas",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "icone": "node gerar-icone.js",
+    "dist": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.gui.xadrez-flutuante",
+    "productName": "Xadrez",
+    "files": [
+      "**/*",
+      "!node_modules/stockfish/bin/stockfish-19.*",
+      "!node_modules/stockfish/bin/stockfish-19-single.*",
+      "!node_modules/stockfish/bin/stockfish-19-lite.*",
+      "!node_modules/stockfish/bin/stockfish-19-asm.js"
+    ],
+    "asarUnpack": [
+      "node_modules/stockfish/**"
+    ],
+    "win": {
+      "icon": "icon.png"
+    },
+    "portable": {
+      "artifactName": "Xadrez.exe"
+    }
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@google/genai": "^3.7.0",
+    "chess.js": "^1.4.0",
+    "stockfish": "^19.0.1"
+  },
+  "devDependencies": {
+    "electron": "^44.11.5",
+    "electron-builder": "^26.15.3"
+  }
+}

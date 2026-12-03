@@ -1,0 +1,577 @@
+/* Injetado pelo main.js na página do Duolingo. As classes xf-* são postas
+   pelo preload.js; nada aqui depende das classes do próprio Duolingo. */
+
+/* ===== Elementos nossos: escondidos por padrão ===== */
+#xf-inicio,
+#xf-voltar {
+  display: none;
+}
+
+/* ===== Tela inicial: os 3 botões cobrem a página ===== */
+html.xf-inicio-ativo,
+html.xf-inicio-ativo body {
+  overflow: hidden !important;
+}
+
+html.xf-inicio-ativo #xf-inicio {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px;
+  background: #131f24;
+  font-family: "din-round", "Nunito", system-ui, sans-serif;
+}
+
+#xf-inicio h1 {
+  margin: 0;
+  color: #f1f7fb;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+#xf-inicio .xf-botoes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(320px, 100%);
+}
+
+#xf-inicio button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 14px 18px;
+  border: 2px solid #37464f;
+  border-bottom-width: 4px;
+  border-radius: 16px;
+  background: #1f2f36;
+  color: #f1f7fb;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+#xf-inicio button:hover {
+  background: #26383f;
+  border-color: #58a700;
+}
+
+#xf-inicio button:active {
+  border-bottom-width: 2px;
+  transform: translateY(2px);
+}
+
+#xf-inicio button strong {
+  font-size: 17px;
+}
+
+#xf-inicio button span {
+  color: #a0b2bb;
+  font-size: 13px;
+}
+
+/* ===== Depois de escolher: a página aparece, com um jeito de voltar ===== */
+html.xf-aguardando #xf-voltar {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2147483646;
+  display: block;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 12px;
+  background: #37464f;
+  color: #f1f7fb;
+  cursor: pointer;
+  font: 600 13px system-ui, sans-serif;
+}
+
+/* ===== Partida: só o tabuleiro =====
+   Todo irmão fora do caminho body → tabuleiro fica invisível. Precisa ser
+   visibility e não display: o Rive dimensiona o canvas pelo espaço que sobra
+   no layout, e tirar os irmãos do fluxo encolhe o tabuleiro até sumir. O
+   espaço vazio acima dele é compensado com transform no preload. */
+html.xf-foco-partida .xf-trilha > :not(.xf-trilha):not(.xf-alvo):not(.xf-nosso) {
+  visibility: hidden !important;
+}
+
+html.xf-foco-partida,
+html.xf-foco-partida body {
+  overflow: hidden !important;
+}
+
+/* ===== Relógios por jogador (cobrem o contador do Duolingo) ===== */
+#xf-relogios {
+  position: fixed;
+  z-index: 2147483645;
+  display: flex;
+  box-sizing: border-box;
+  border: 2px solid #37464f;
+  border-radius: 16px;
+  background: #131f24;
+  overflow: hidden;
+  font: 700 15px system-ui, sans-serif;
+  pointer-events: none;
+}
+
+#xf-relogios[hidden] {
+  display: none;
+}
+
+#xf-relogios span {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #6f8590;
+}
+
+#xf-relogios span + span {
+  border-left: 2px solid #37464f;
+}
+
+#xf-relogios b {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+#xf-relogios time {
+  font-variant-numeric: tabular-nums;
+}
+
+#xf-relogios .xf-vez {
+  background: #1f3a1a;
+  color: #f1f7fb;
+}
+
+#xf-relogios .xf-vez.xf-acabando,
+#xf-relogios .xf-acabando time {
+  color: #ff4b4b;
+}
+
+/* ===== Painel do treinador =====
+   Fica logo abaixo do tabuleiro (o preload ajusta o top) e nunca recebe
+   cliques, para não atrapalhar o jogo. */
+#xf-painel {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  z-index: 2147483645;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #1a2a31;
+  border: 2px solid #37464f;
+  color: #dce6eb;
+  font: 15px/1.4 "din-round", "Nunito", system-ui, sans-serif;
+  pointer-events: none;
+}
+
+#xf-painel[hidden] {
+  display: none;
+}
+
+#xf-painel .xf-topo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 10px;
+  color: #8a9ba4;
+  font-size: 12px;
+}
+
+#xf-painel .xf-nota {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+  background: #37464f;
+  color: #dce6eb;
+}
+#xf-painel .xf-nota.xf-bom { background: #2b4a17; color: #a5ed6e; }
+#xf-painel .xf-nota.xf-ruim { background: #4d1f1f; color: #ff9b9b; }
+
+#xf-painel .xf-aviso {
+  color: #a0b2bb;
+}
+
+/* Avaliação do seu último lance */
+#xf-painel .xf-ultimo {
+  padding: 6px 10px;
+  border-radius: 10px;
+  border-left: 4px solid #37464f;
+  background: #131f24;
+}
+#xf-painel .xf-ultimo span { color: #a0b2bb; }
+#xf-painel .xf-c-melhor { border-color: #58cc02; }
+#xf-painel .xf-c-melhor strong { color: #79e01f; }
+#xf-painel .xf-c-bom { border-color: #1cb0f6; }
+#xf-painel .xf-c-bom strong { color: #5fc8fa; }
+#xf-painel .xf-c-impreciso { border-color: #ffc800; }
+#xf-painel .xf-c-impreciso strong { color: #ffd84d; }
+#xf-painel .xf-c-erro { border-color: #ff9600; }
+#xf-painel .xf-c-erro strong { color: #ffad42; }
+#xf-painel .xf-c-grave { border-color: #ff4b4b; }
+#xf-painel .xf-c-grave strong { color: #ff7a7a; }
+
+/* Sugestão do melhor lance */
+#xf-painel .xf-sug-titulo {
+  color: #79e01f;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+#xf-painel .xf-sug-lance {
+  font-size: 17px;
+  font-weight: 700;
+  color: #f1f7fb;
+}
+#xf-painel .xf-sug-lance code {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #2b4a17;
+  color: #a5ed6e;
+  font: 700 13px ui-monospace, Consolas, monospace;
+}
+#xf-painel ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+#xf-painel li { margin: 1px 0; }
+#xf-painel .xf-ideia {
+  margin-top: 6px;
+  color: #8a9ba4;
+  font-size: 12px;
+}
+#xf-painel .xf-ideia span {
+  font: 600 12px ui-monospace, Consolas, monospace;
+}
+#xf-painel .xf-ideia .xf-meu { color: #a5ed6e; }
+#xf-painel .xf-ideia .xf-dele { color: #a0b2bb; }
+
+/* Explicação do Claude */
+#xf-painel .xf-explica {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #131f24;
+  color: #e8eef1;
+  line-height: 1.45;
+}
+#xf-painel .xf-ultimo .xf-explica { margin-top: 6px; padding: 0; background: none; }
+#xf-painel .xf-explica.xf-fraco { color: #8a9ba4; font-style: italic; }
+#xf-painel .xf-explica.xf-falha { color: #ff9b9b; }
+#xf-painel .xf-explica .xf-fonte { color: #6f8590; font-size: 11px; }
+
+/* ===== Seta do melhor lance, por cima do tabuleiro ===== */
+#xf-seta {
+  position: fixed;
+  z-index: 2147483644;
+  display: none;
+  overflow: visible;
+  pointer-events: none;
+}
+#xf-seta line {
+  stroke: #58cc02;
+  stroke-width: 0.17;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+#xf-seta marker path {
+  fill: #58cc02;
+  opacity: 0.8;
+}
+
+/* Confirmação de desistir aberta: painel, seta e relógios saem da frente */
+html.xf-sobreposto #xf-painel,
+html.xf-sobreposto #xf-seta,
+html.xf-sobreposto #xf-relogios {
+  display: none !important;
+}
+
+/* ===== Sem barras de rolagem =====
+   A janela é pequena e flutuante: a barra lateral só ocupa espaço. A página
+   continua rolando com a roda do mouse onde precisar (login, por exemplo). */
+html, body, * {
+  scrollbar-width: none !important;
+}
+::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* ===== Análise da partida (fase 4) ===== */
+#xf-painel .xf-resultado {
+  font-size: 17px;
+  font-weight: 700;
+  color: #f1f7fb;
+}
+#xf-painel .xf-precisao { color: #a0b2bb; }
+#xf-painel .xf-precisao b { color: #f1f7fb; font-size: 16px; }
+#xf-painel .xf-contagem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+#xf-painel .xf-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 2px solid #37464f;
+  font-size: 12px;
+  font-weight: 700;
+}
+#xf-painel .xf-chip.xf-c-melhor { border-color: #58cc02; color: #79e01f; }
+#xf-painel .xf-chip.xf-c-bom { border-color: #1cb0f6; color: #5fc8fa; }
+#xf-painel .xf-chip.xf-c-impreciso { border-color: #ffc800; color: #ffd84d; }
+#xf-painel .xf-chip.xf-c-erro { border-color: #ff9600; color: #ffad42; }
+#xf-painel .xf-chip.xf-c-grave { border-color: #ff4b4b; color: #ff7a7a; }
+#xf-painel .xf-revisar-titulo {
+  margin-top: 8px;
+  color: #8a9ba4;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+#xf-painel ul.xf-revisar {
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#xf-painel ul.xf-revisar li span { color: #a0b2bb; }
+
+/* ===== Perfil do jogador (fase 5) ===== */
+/* Lembrete do foco (painel da partida, análise e cartão do perfil) */
+#xf-painel .xf-foco,
+#xf-inicio .xf-foco {
+  padding: 6px 10px;
+  border-radius: 10px;
+  border-left: 4px solid #ce82ff;
+  background: #241a2e;
+  color: #e9d7f7;
+  font-size: 13px;
+}
+#xf-painel .xf-foco b,
+#xf-inicio .xf-foco b { color: #ce82ff; }
+
+/* Cartão na tela inicial */
+#xf-perfil-resumo { width: min(320px, 100%); }
+#xf-inicio .xf-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 2px solid #37464f;
+  border-radius: 16px;
+  background: #1a2a31;
+  color: #dce6eb;
+  font-size: 13px;
+}
+#xf-inicio .xf-card.xf-fraco,
+#xf-inicio .xf-fraco { color: #8a9ba4; }
+#xf-inicio .xf-card-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #f1f7fb;
+  font-size: 14px;
+}
+#xf-inicio .xf-card-topo button,
+#xf-inicio .xf-voltar-perfil {
+  display: inline-block;
+  width: auto;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 10px;
+  background: #37464f;
+  color: #f1f7fb;
+  font: 700 12px system-ui, sans-serif;
+  cursor: pointer;
+}
+#xf-inicio .xf-numeros {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: center;
+}
+#xf-inicio .xf-numeros div { flex: 1; }
+#xf-inicio .xf-numeros strong {
+  display: block;
+  color: #f1f7fb;
+  font-size: 18px;
+}
+#xf-inicio .xf-numeros span { color: #8a9ba4; font-size: 11px; }
+#xf-inicio .xf-numeros i { font-style: normal; font-weight: 700; }
+#xf-inicio .xf-sobe { color: #79e01f; }
+#xf-inicio .xf-desce { color: #ff7a7a; }
+
+/* Tela completa (troca os botões pelo perfil) */
+#xf-perfil-tela { display: none; }
+#xf-inicio.xf-vendo-perfil > h1,
+#xf-inicio.xf-vendo-perfil > .xf-botoes,
+#xf-inicio.xf-vendo-perfil > #xf-perfil-resumo { display: none; }
+#xf-inicio.xf-vendo-perfil { justify-content: flex-start; }
+#xf-inicio.xf-vendo-perfil > #xf-perfil-tela {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(340px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  color: #dce6eb;
+  font-size: 13px;
+  line-height: 1.4;
+}
+#xf-perfil-tela .xf-voltar-perfil { align-self: flex-start; }
+#xf-perfil-tela h2 { margin: 2px 0 4px; color: #f1f7fb; font-size: 20px; }
+#xf-perfil-tela .xf-secao {
+  margin-top: 8px;
+  color: #8a9ba4;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+#xf-perfil-tela ul { margin: 0; padding-left: 18px; }
+#xf-perfil-tela .xf-historico {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 56px;
+  padding: 4px;
+  border-radius: 10px;
+  background: #1a2a31;
+}
+#xf-perfil-tela .xf-historico i { display: block; flex: 1; border-radius: 3px 3px 0 0; background: #6f8590; }
+#xf-perfil-tela .xf-historico .xf-h-v { background: #58cc02; }
+#xf-perfil-tela .xf-historico .xf-h-d { background: #ff4b4b; }
+#xf-perfil-tela .xf-legenda { color: #6f8590; font-size: 11px; }
+#xf-perfil-tela .xf-barra {
+  display: grid;
+  grid-template-columns: 78px 1fr 72px;
+  align-items: center;
+  gap: 8px;
+}
+#xf-perfil-tela .xf-barra div { height: 8px; border-radius: 4px; background: #1a2a31; overflow: hidden; }
+#xf-perfil-tela .xf-barra i { display: block; height: 100%; background: #ff9600; }
+#xf-perfil-tela .xf-barra b { color: #a0b2bb; font-size: 12px; font-weight: 600; text-align: right; }
+
+/* Progresso da importação do histórico */
+#xf-inicio .xf-progresso { color: #a0b2bb; font-size: 12px; }
+#xf-inicio .xf-progresso b { color: #f1f7fb; }
+#xf-inicio .xf-progresso div {
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: #131f24;
+  overflow: hidden;
+}
+#xf-inicio .xf-progresso i { display: block; height: 100%; background: #1cb0f6; }
+/* Com mais conteúdo que a janela, os blocos não podem encolher (as barras
+   do histórico sumiam): a tela rola com a roda do mouse. */
+#xf-perfil-tela > * { flex-shrink: 0; }
+
+/* Botão "Buscar partidas novas" no cartão do perfil */
+#xf-inicio .xf-card button.xf-buscar {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid #37464f;
+  border-radius: 10px;
+  background: transparent;
+  color: #1cb0f6;
+  font: 700 12px system-ui, sans-serif;
+  text-align: center;
+  cursor: pointer;
+}
+#xf-inicio .xf-card button.xf-buscar:hover { background: #131f24; border-color: #1cb0f6; }
+#xf-inicio .xf-card button.xf-buscar:disabled { color: #6f8590; border-color: #37464f; cursor: default; }
+
+/* ===== Revisão lance a lance (fim da partida) ===== */
+/* No fim o tabuleiro do Duolingo some: o painel passa a aceitar cliques. */
+html.xf-fim #xf-painel { pointer-events: auto; }
+
+#xf-painel button.xf-btn-revisar {
+  align-self: stretch;
+  padding: 8px 12px;
+  border: none;
+  border-bottom: 3px solid #46a302;
+  border-radius: 12px;
+  background: #58cc02;
+  color: #fff;
+  font: 700 13px system-ui, sans-serif;
+  cursor: pointer;
+}
+#xf-painel .xf-rev { display: flex; flex-direction: column; gap: 6px; }
+#xf-painel .xf-rev-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#xf-painel .xf-rev button {
+  padding: 4px 10px;
+  border: none;
+  border-radius: 8px;
+  background: #37464f;
+  color: #f1f7fb;
+  font: 700 13px system-ui, sans-serif;
+  cursor: pointer;
+}
+#xf-painel .xf-rev button:hover { background: #4b5c66; }
+#xf-painel .xf-rev-tab {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: min(100%, calc(var(--xf-alt, 420px) - 150px));
+  aspect-ratio: 1;
+  align-self: center;
+  border-radius: 8px;
+  overflow: hidden;
+  container-type: inline-size; /* as peças crescem com o tabuleiro */
+}
+#xf-painel .xf-casa {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+#xf-painel .xf-casa span {
+  font: 10.5cqi/1 "Segoe UI Symbol", "DejaVu Sans", sans-serif;
+}
+#xf-painel .xf-clara { background: #a9bac2; }
+#xf-painel .xf-escura { background: #6d8590; }
+#xf-painel .xf-marcada.xf-clara { background: #d6cf7a; }
+#xf-painel .xf-marcada.xf-escura { background: #b3ab55; }
+#xf-painel .xf-pb { color: #ffffff; text-shadow: 0 0 1px #0b1418, 0 0 1px #0b1418, 0 1px 1px #0b1418; }
+#xf-painel .xf-pp { color: #0d1519; text-shadow: 0 0 1px #ffffff55; }
+#xf-painel .xf-rev-seta {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#xf-painel .xf-rev-seta line { stroke: #58cc02; stroke-width: 0.17; stroke-linecap: round; opacity: .85; }
+#xf-painel .xf-rev-seta path { fill: #58cc02; opacity: .85; }
+#xf-painel .xf-rev-botoes { display: flex; justify-content: center; gap: 6px; }
+#xf-painel .xf-rev-botoes .xf-rev-erro { background: #5a3b12; color: #ffc46b; }
+#xf-painel .xf-rev-lance strong { color: inherit; }
+#xf-painel .xf-rev-lance.xf-c-melhor strong { color: #79e01f; }
+#xf-painel .xf-rev-lance.xf-c-bom strong { color: #5fc8fa; }
+#xf-painel .xf-rev-lance.xf-c-impreciso strong { color: #ffd84d; }
+#xf-painel .xf-rev-lance.xf-c-erro strong { color: #ffad42; }
+#xf-painel .xf-rev-lance.xf-c-grave strong { color: #ff7a7a; }
