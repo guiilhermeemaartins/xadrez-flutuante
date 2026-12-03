@@ -16,6 +16,7 @@ const { Motor } = require('./motor');
 const { Treinador } = require('./treinador');
 const { Explicador } = require('./explicador');
 const { lerJsonl, calcularPerfil, resumoParaIA } = require('./perfil');
+const { Backup } = require('./backup');
 
 // ===== Configurações =====
 const URL_XADREZ = 'https://www.duolingo.com/chess-matches';
@@ -103,6 +104,12 @@ const arquivoConfig = () => path.join(app.getPath('userData'), 'janela.json');
 const arquivoPartidas = () => path.join(app.getPath('userData'), 'partidas.jsonl');
 const arquivoAnalises = () => path.join(app.getPath('userData'), 'analises.jsonl');
 
+// Cópia em Documentos\Xadrez (backup) (ver backup.js). XF_BACKUP troca a
+// pasta nos testes, como o XF_DADOS.
+let backup = null;
+const pastaBackup = () => process.env.XF_BACKUP || path.join(app.getPath('documents'), 'Xadrez (backup)');
+const agendarBackup = () => { if (backup) backup.agendar(); };
+
 function lerConfig() {
   try {
     const salvo = JSON.parse(fs.readFileSync(arquivoConfig(), 'utf8'));
@@ -123,6 +130,7 @@ function salvarConfig() {
     }
     try {
       fs.writeFileSync(arquivoConfig(), JSON.stringify(prefs, null, 2));
+      agendarBackup();
     } catch (e) {
       console.warn('não consegui salvar as preferências:', e.message);
     }
@@ -283,6 +291,7 @@ ipcMain.handle('xf:historico:partida', (e, item, match) => {
   try {
     fs.appendFileSync(arquivoPartidas(), JSON.stringify(registro) + '\n');
     partidasSalvas.add(registro.id);
+    agendarBackup();
     return true;
   } catch (err) {
     console.warn('não consegui gravar a partida importada:', err.message);
@@ -306,6 +315,7 @@ treinador.aoAnalisar = (registro) => {
   try {
     fs.appendFileSync(arquivoAnalises(), JSON.stringify(registro) + '\n');
     analisesGravadas.add(registro.id);
+    agendarBackup();
   } catch (e) {
     console.warn('não consegui gravar a análise:', e.message);
   }
@@ -515,6 +525,7 @@ function salvarPartida(estado, info) {
   try {
     fs.appendFileSync(arquivoPartidas(), JSON.stringify(registro) + '\n');
     partidasSalvas.add(info.id);
+    agendarBackup();
   } catch (e) {
     console.warn('não consegui salvar a partida:', e.message);
   }
@@ -874,6 +885,7 @@ function menuBandeja() {
     { label: 'Chave da IA (Gemini ou Claude)…', click: () => abrirJanelaChave() },
     { type: 'separator' },
     { label: 'Abrir pasta de dados', click: () => shell.openPath(app.getPath('userData')) },
+    { label: 'Abrir pasta do backup', click: () => { if (backup) backup.copiar(); shell.openPath(pastaBackup()); } },
     { label: 'Recarregar', click: () => janela.webContents.reload() },
     { label: 'Ferramentas do desenvolvedor', click: () => janela.webContents.toggleDevTools() },
     { type: 'separator' },
@@ -895,6 +907,10 @@ function criarBandeja() {
 // ===== Ciclo de vida =====
 app.whenReady().then(() => {
   app.setAppUserModelId('com.gui.xadrez-flutuante');
+  // Primeiro o backup: se a pasta de dados perdeu algo, volta antes de ler.
+  backup = new Backup(app.getPath('userData'), pastaBackup(), log);
+  backup.restaurar();
+  backup.copiar();
   lerConfig();
   carregarIdsSalvos();
   nativeTheme.themeSource = 'dark';
@@ -912,5 +928,13 @@ app.whenReady().then(() => {
 });
 
 app.on('before-quit', () => { saindo = true; });
-app.on('will-quit', () => { globalShortcut.unregisterAll(); motor.encerrar(); });
+app.on('will-quit', () => {
+  globalShortcut.unregisterAll();
+  motor.encerrar();
+  if (timerSalvar) { // preferências que ainda iam ser gravadas
+    clearTimeout(timerSalvar);
+    try { fs.writeFileSync(arquivoConfig(), JSON.stringify(prefs, null, 2)); } catch { /* segue */ }
+  }
+  if (backup) backup.copiar();
+});
 app.on('window-all-closed', () => { /* mantém rodando na bandeja */ });
