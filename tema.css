@@ -182,7 +182,7 @@ html.xf-foco-partida body {
   display: none;
 }
 
-#xf-painel .xf-topo {
+:is(#xf-painel, #xf-analise) .xf-topo {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -192,53 +192,53 @@ html.xf-foco-partida body {
   font-size: 12px;
 }
 
-#xf-painel .xf-nota {
+:is(#xf-painel, #xf-analise) .xf-nota {
   padding: 2px 8px;
   border-radius: 999px;
   font-weight: 700;
   background: #37464f;
   color: #dce6eb;
 }
-#xf-painel .xf-nota.xf-bom { background: #2b4a17; color: #a5ed6e; }
-#xf-painel .xf-nota.xf-ruim { background: #4d1f1f; color: #ff9b9b; }
+:is(#xf-painel, #xf-analise) .xf-nota.xf-bom { background: #2b4a17; color: #a5ed6e; }
+:is(#xf-painel, #xf-analise) .xf-nota.xf-ruim { background: #4d1f1f; color: #ff9b9b; }
 
-#xf-painel .xf-aviso {
+:is(#xf-painel, #xf-analise) .xf-aviso {
   color: #a0b2bb;
 }
 
 /* Avaliação do seu último lance */
-#xf-painel .xf-ultimo {
+:is(#xf-painel, #xf-analise) .xf-ultimo {
   padding: 6px 10px;
   border-radius: 10px;
   border-left: 4px solid #37464f;
   background: #131f24;
 }
-#xf-painel .xf-ultimo span { color: #a0b2bb; }
-#xf-painel .xf-c-melhor { border-color: #58cc02; }
-#xf-painel .xf-c-melhor strong { color: #79e01f; }
-#xf-painel .xf-c-bom { border-color: #1cb0f6; }
-#xf-painel .xf-c-bom strong { color: #5fc8fa; }
-#xf-painel .xf-c-impreciso { border-color: #ffc800; }
-#xf-painel .xf-c-impreciso strong { color: #ffd84d; }
-#xf-painel .xf-c-erro { border-color: #ff9600; }
-#xf-painel .xf-c-erro strong { color: #ffad42; }
-#xf-painel .xf-c-grave { border-color: #ff4b4b; }
-#xf-painel .xf-c-grave strong { color: #ff7a7a; }
+:is(#xf-painel, #xf-analise) .xf-ultimo span { color: #a0b2bb; }
+:is(#xf-painel, #xf-analise) .xf-c-melhor { border-color: #58cc02; }
+:is(#xf-painel, #xf-analise) .xf-c-melhor strong { color: #79e01f; }
+:is(#xf-painel, #xf-analise) .xf-c-bom { border-color: #1cb0f6; }
+:is(#xf-painel, #xf-analise) .xf-c-bom strong { color: #5fc8fa; }
+:is(#xf-painel, #xf-analise) .xf-c-impreciso { border-color: #ffc800; }
+:is(#xf-painel, #xf-analise) .xf-c-impreciso strong { color: #ffd84d; }
+:is(#xf-painel, #xf-analise) .xf-c-erro { border-color: #ff9600; }
+:is(#xf-painel, #xf-analise) .xf-c-erro strong { color: #ffad42; }
+:is(#xf-painel, #xf-analise) .xf-c-grave { border-color: #ff4b4b; }
+:is(#xf-painel, #xf-analise) .xf-c-grave strong { color: #ff7a7a; }
 
 /* Sugestão do melhor lance */
-#xf-painel .xf-sug-titulo {
+:is(#xf-painel, #xf-analise) .xf-sug-titulo {
   color: #79e01f;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-#xf-painel .xf-sug-lance {
+:is(#xf-painel, #xf-analise) .xf-sug-lance {
   font-size: 17px;
   font-weight: 700;
   color: #f1f7fb;
 }
-#xf-painel .xf-sug-lance code {
+:is(#xf-painel, #xf-analise) .xf-sug-lance code {
   margin-left: 4px;
   padding: 1px 6px;
   border-radius: 6px;
@@ -246,24 +246,24 @@ html.xf-foco-partida body {
   color: #a5ed6e;
   font: 700 13px ui-monospace, Consolas, monospace;
 }
-#xf-painel ul {
+:is(#xf-painel, #xf-analise) ul {
   margin: 4px 0 0;
   padding-left: 18px;
 }
-#xf-painel li { margin: 1px 0; }
-#xf-painel .xf-ideia {
+:is(#xf-painel, #xf-analise) li { margin: 1px 0; }
+:is(#xf-painel, #xf-analise) .xf-ideia {
   margin-top: 6px;
   color: #8a9ba4;
   font-size: 12px;
 }
-#xf-painel .xf-ideia span {
+:is(#xf-painel, #xf-analise) .xf-ideia span {
   font: 600 12px ui-monospace, Consolas, monospace;
 }
-#xf-painel .xf-ideia .xf-meu { color: #a5ed6e; }
-#xf-painel .xf-ideia .xf-dele { color: #a0b2bb; }
+:is(#xf-painel, #xf-analise) .xf-ideia .xf-meu { color: #a5ed6e; }
+:is(#xf-painel, #xf-analise) .xf-ideia .xf-dele { color: #a0b2bb; }
 
 /* Explicação do Claude */
-#xf-painel .xf-explica {
+:is(#xf-painel, #xf-analise) .xf-explica {
   margin-top: 8px;
   padding: 8px 10px;
   border-radius: 10px;
@@ -271,10 +271,10 @@ html.xf-foco-partida body {
   color: #e8eef1;
   line-height: 1.45;
 }
-#xf-painel .xf-ultimo .xf-explica { margin-top: 6px; padding: 0; background: none; }
-#xf-painel .xf-explica.xf-fraco { color: #8a9ba4; font-style: italic; }
-#xf-painel .xf-explica.xf-falha { color: #ff9b9b; }
-#xf-painel .xf-explica .xf-fonte { color: #6f8590; font-size: 11px; }
+:is(#xf-painel, #xf-analise) .xf-ultimo .xf-explica { margin-top: 6px; padding: 0; background: none; }
+:is(#xf-painel, #xf-analise) .xf-explica.xf-fraco { color: #8a9ba4; font-style: italic; }
+:is(#xf-painel, #xf-analise) .xf-explica.xf-falha { color: #ff9b9b; }
+:is(#xf-painel, #xf-analise) .xf-explica .xf-fonte { color: #6f8590; font-size: 11px; }
 
 /* ===== Seta do melhor lance, por cima do tabuleiro ===== */
 #xf-seta {
@@ -314,32 +314,32 @@ html, body, * {
 }
 
 /* ===== Análise da partida (fase 4) ===== */
-#xf-painel .xf-resultado {
+:is(#xf-painel, #xf-analise) .xf-resultado {
   font-size: 17px;
   font-weight: 700;
   color: #f1f7fb;
 }
-#xf-painel .xf-precisao { color: #a0b2bb; }
-#xf-painel .xf-precisao b { color: #f1f7fb; font-size: 16px; }
-#xf-painel .xf-contagem {
+:is(#xf-painel, #xf-analise) .xf-precisao { color: #a0b2bb; }
+:is(#xf-painel, #xf-analise) .xf-precisao b { color: #f1f7fb; font-size: 16px; }
+:is(#xf-painel, #xf-analise) .xf-contagem {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 6px;
 }
-#xf-painel .xf-chip {
+:is(#xf-painel, #xf-analise) .xf-chip {
   padding: 2px 8px;
   border-radius: 999px;
   border: 2px solid #37464f;
   font-size: 12px;
   font-weight: 700;
 }
-#xf-painel .xf-chip.xf-c-melhor { border-color: #58cc02; color: #79e01f; }
-#xf-painel .xf-chip.xf-c-bom { border-color: #1cb0f6; color: #5fc8fa; }
-#xf-painel .xf-chip.xf-c-impreciso { border-color: #ffc800; color: #ffd84d; }
-#xf-painel .xf-chip.xf-c-erro { border-color: #ff9600; color: #ffad42; }
-#xf-painel .xf-chip.xf-c-grave { border-color: #ff4b4b; color: #ff7a7a; }
-#xf-painel .xf-revisar-titulo {
+:is(#xf-painel, #xf-analise) .xf-chip.xf-c-melhor { border-color: #58cc02; color: #79e01f; }
+:is(#xf-painel, #xf-analise) .xf-chip.xf-c-bom { border-color: #1cb0f6; color: #5fc8fa; }
+:is(#xf-painel, #xf-analise) .xf-chip.xf-c-impreciso { border-color: #ffc800; color: #ffd84d; }
+:is(#xf-painel, #xf-analise) .xf-chip.xf-c-erro { border-color: #ff9600; color: #ffad42; }
+:is(#xf-painel, #xf-analise) .xf-chip.xf-c-grave { border-color: #ff4b4b; color: #ff7a7a; }
+:is(#xf-painel, #xf-analise) .xf-revisar-titulo {
   margin-top: 8px;
   color: #8a9ba4;
   font-size: 11px;
@@ -347,16 +347,16 @@ html, body, * {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-#xf-painel ul.xf-revisar {
+:is(#xf-painel, #xf-analise) ul.xf-revisar {
   margin: 2px 0 0;
   padding: 0;
   list-style: none;
 }
-#xf-painel ul.xf-revisar li span { color: #a0b2bb; }
+:is(#xf-painel, #xf-analise) ul.xf-revisar li span { color: #a0b2bb; }
 
 /* ===== Perfil do jogador (fase 5) ===== */
 /* Lembrete do foco (painel da partida, análise e cartão do perfil) */
-#xf-painel .xf-foco,
+:is(#xf-painel, #xf-analise) .xf-foco,
 #xf-inicio .xf-foco {
   padding: 6px 10px;
   border-radius: 10px;
@@ -365,7 +365,7 @@ html, body, * {
   color: #e9d7f7;
   font-size: 13px;
 }
-#xf-painel .xf-foco b,
+:is(#xf-painel, #xf-analise) .xf-foco b,
 #xf-inicio .xf-foco b { color: #ce82ff; }
 
 /* Cartão na tela inicial */
@@ -502,10 +502,8 @@ html, body, * {
 #xf-inicio .xf-card button.xf-buscar:disabled { color: #6f8590; border-color: #37464f; cursor: default; }
 
 /* ===== Revisão lance a lance (fim da partida) ===== */
-/* No fim o tabuleiro do Duolingo some: o painel passa a aceitar cliques. */
-html.xf-fim #xf-painel { pointer-events: auto; }
 
-#xf-painel button.xf-btn-revisar {
+:is(#xf-painel, #xf-analise) button.xf-btn-revisar {
   align-self: stretch;
   padding: 8px 12px;
   border: none;
@@ -516,13 +514,13 @@ html.xf-fim #xf-painel { pointer-events: auto; }
   font: 700 13px system-ui, sans-serif;
   cursor: pointer;
 }
-#xf-painel .xf-rev { display: flex; flex-direction: column; gap: 6px; }
-#xf-painel .xf-rev-topo {
+:is(#xf-painel, #xf-analise) .xf-rev { display: flex; flex-direction: column; gap: 6px; }
+:is(#xf-painel, #xf-analise) .xf-rev-topo {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-#xf-painel .xf-rev button {
+:is(#xf-painel, #xf-analise) .xf-rev button {
   padding: 4px 10px;
   border: none;
   border-radius: 8px;
@@ -531,8 +529,8 @@ html.xf-fim #xf-painel { pointer-events: auto; }
   font: 700 13px system-ui, sans-serif;
   cursor: pointer;
 }
-#xf-painel .xf-rev button:hover { background: #4b5c66; }
-#xf-painel .xf-rev-tab {
+:is(#xf-painel, #xf-analise) .xf-rev button:hover { background: #4b5c66; }
+:is(#xf-painel, #xf-analise) .xf-rev-tab {
   position: relative;
   display: grid;
   grid-template-columns: repeat(8, 1fr);
@@ -544,34 +542,81 @@ html.xf-fim #xf-painel { pointer-events: auto; }
   overflow: hidden;
   container-type: inline-size; /* as peças crescem com o tabuleiro */
 }
-#xf-painel .xf-casa {
+:is(#xf-painel, #xf-analise) .xf-casa {
   display: grid;
   place-items: center;
   overflow: hidden;
 }
-#xf-painel .xf-casa span {
+:is(#xf-painel, #xf-analise) .xf-casa span {
   font: 10.5cqi/1 "Segoe UI Symbol", "DejaVu Sans", sans-serif;
 }
-#xf-painel .xf-clara { background: #a9bac2; }
-#xf-painel .xf-escura { background: #6d8590; }
-#xf-painel .xf-marcada.xf-clara { background: #d6cf7a; }
-#xf-painel .xf-marcada.xf-escura { background: #b3ab55; }
-#xf-painel .xf-pb { color: #ffffff; text-shadow: 0 0 1px #0b1418, 0 0 1px #0b1418, 0 1px 1px #0b1418; }
-#xf-painel .xf-pp { color: #0d1519; text-shadow: 0 0 1px #ffffff55; }
-#xf-painel .xf-rev-seta {
+:is(#xf-painel, #xf-analise) .xf-clara { background: #a9bac2; }
+:is(#xf-painel, #xf-analise) .xf-escura { background: #6d8590; }
+:is(#xf-painel, #xf-analise) .xf-marcada.xf-clara { background: #d6cf7a; }
+:is(#xf-painel, #xf-analise) .xf-marcada.xf-escura { background: #b3ab55; }
+:is(#xf-painel, #xf-analise) .xf-pb { color: #ffffff; text-shadow: 0 0 1px #0b1418, 0 0 1px #0b1418, 0 1px 1px #0b1418; }
+:is(#xf-painel, #xf-analise) .xf-pp { color: #0d1519; text-shadow: 0 0 1px #ffffff55; }
+:is(#xf-painel, #xf-analise) .xf-rev-seta {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-#xf-painel .xf-rev-seta line { stroke: #58cc02; stroke-width: 0.17; stroke-linecap: round; opacity: .85; }
-#xf-painel .xf-rev-seta path { fill: #58cc02; opacity: .85; }
-#xf-painel .xf-rev-botoes { display: flex; justify-content: center; gap: 6px; }
-#xf-painel .xf-rev-botoes .xf-rev-erro { background: #5a3b12; color: #ffc46b; }
-#xf-painel .xf-rev-lance strong { color: inherit; }
-#xf-painel .xf-rev-lance.xf-c-melhor strong { color: #79e01f; }
-#xf-painel .xf-rev-lance.xf-c-bom strong { color: #5fc8fa; }
-#xf-painel .xf-rev-lance.xf-c-impreciso strong { color: #ffd84d; }
-#xf-painel .xf-rev-lance.xf-c-erro strong { color: #ffad42; }
-#xf-painel .xf-rev-lance.xf-c-grave strong { color: #ff7a7a; }
+:is(#xf-painel, #xf-analise) .xf-rev-seta line { stroke: #58cc02; stroke-width: 0.17; stroke-linecap: round; opacity: .85; }
+:is(#xf-painel, #xf-analise) .xf-rev-seta path { fill: #58cc02; opacity: .85; }
+:is(#xf-painel, #xf-analise) .xf-rev-botoes { display: flex; justify-content: center; gap: 6px; }
+:is(#xf-painel, #xf-analise) .xf-rev-botoes .xf-rev-erro { background: #5a3b12; color: #ffc46b; }
+:is(#xf-painel, #xf-analise) .xf-rev-lance strong { color: inherit; }
+:is(#xf-painel, #xf-analise) .xf-rev-lance.xf-c-melhor strong { color: #79e01f; }
+:is(#xf-painel, #xf-analise) .xf-rev-lance.xf-c-bom strong { color: #5fc8fa; }
+:is(#xf-painel, #xf-analise) .xf-rev-lance.xf-c-impreciso strong { color: #ffd84d; }
+:is(#xf-painel, #xf-analise) .xf-rev-lance.xf-c-erro strong { color: #ffad42; }
+:is(#xf-painel, #xf-analise) .xf-rev-lance.xf-c-grave strong { color: #ff7a7a; }
+
+/* ===== Tela da análise (fim da partida) =====
+   Por cima de tudo e toda clicável; "Voltar à tela do Duolingo" fecha e o
+   botão "📊 Análise" no canto reabre. */
+#xf-analise {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding: 14px 16px;
+  background: #131f24;
+  color: #dce6eb;
+  font: 15px/1.4 "din-round", "Nunito", system-ui, sans-serif;
+}
+#xf-analise[hidden] { display: none; }
+#xf-analise > * { flex-shrink: 0; }
+#xf-analise button.xf-voltar-duo {
+  margin-top: 4px;
+  padding: 8px 12px;
+  border: 2px solid #37464f;
+  border-radius: 12px;
+  background: transparent;
+  color: #dce6eb;
+  font: 700 13px system-ui, sans-serif;
+  cursor: pointer;
+}
+#xf-analise button.xf-voltar-duo:hover { background: #1a2a31; }
+
+#xf-abrir-analise {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2147483646;
+  padding: 8px 14px;
+  border: none;
+  border-bottom: 3px solid #46a302;
+  border-radius: 14px;
+  background: #58cc02;
+  color: #fff;
+  font: 700 13px system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .4);
+}
+#xf-abrir-analise[hidden] { display: none; }

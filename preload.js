@@ -545,12 +545,63 @@ function criarPainel() {
   const p = document.createElement('div');
   p.id = 'xf-painel';
   p.className = 'xf-nosso';
-  // Botões da análise e da revisão (o conteúdo é redesenhado: clique delegado).
-  p.addEventListener('click', (e) => {
+  return p;
+}
+
+// ===== Tela da análise (fim da partida) =====
+// Quando a partida acaba, a análise abre numa tela própria por cima de tudo
+// (tudo clicável) em vez de dividir espaço com a tela de resultado do
+// Duolingo, que muda conforme o adversário. "Voltar à tela do Duolingo" a
+// fecha e deixa o botão "📊 Análise" no canto para reabrir; assim nada nosso
+// fica por cima dos botões do Duolingo nem das peças.
+const telaFim = { partida: null, aberta: false };
+
+function criarTelaAnalise() {
+  const t = document.createElement('div');
+  t.id = 'xf-analise';
+  t.className = 'xf-nosso';
+  t.hidden = true;
+  t.addEventListener('click', (e) => {
     const b = e.target.closest('[data-xf]');
     if (b) acaoDaRevisao(b.dataset.xf);
   });
-  return p;
+  return t;
+}
+
+function criarBotaoAnalise() {
+  const b = document.createElement('button');
+  b.id = 'xf-abrir-analise';
+  b.className = 'xf-nosso';
+  b.type = 'button';
+  b.hidden = true;
+  b.textContent = '📊 Análise';
+  b.title = 'Abrir a análise desta partida';
+  b.addEventListener('click', () => { telaFim.aberta = true; desenharPainel(); });
+  return b;
+}
+
+function desenharTelaFim(info) {
+  const tela = document.getElementById('xf-analise');
+  const botao = document.getElementById('xf-abrir-analise');
+  if (!tela || !botao) return;
+  const terminou = !!(info && info.emPartida && info.terminou);
+  if (!terminou) {
+    tela.hidden = true;
+    botao.hidden = true;
+    return;
+  }
+  // Abre sozinha uma vez por partida (se o painel do treinador estiver ligado).
+  if (telaFim.partida !== info.id) {
+    telaFim.partida = info.id;
+    telaFim.aberta = !!config.painel;
+  }
+  tela.hidden = !telaFim.aberta;
+  botao.hidden = telaFim.aberta;
+  if (!telaFim.aberta) return;
+  tela.style.setProperty('--xf-alt', `${innerHeight - 40}px`);
+  const html = conteudoDoPainel(info, treinadorAtual) +
+    '<button type="button" class="xf-voltar-duo" data-xf="fechar-analise">Voltar à tela do Duolingo</button>';
+  if (tela.innerHTML !== html) tela.innerHTML = html;
 }
 
 // ===== Revisão lance a lance (fim da partida) =====
@@ -567,6 +618,12 @@ function dadosRevisao() {
 }
 
 function acaoDaRevisao(acao) {
+  if (acao === 'fechar-analise') {
+    telaFim.aberta = false;
+    revisao.aberta = false;
+    desenharPainel();
+    return;
+  }
   const r = dadosRevisao();
   if (!r) return;
   const total = r.plies.length;
@@ -600,7 +657,7 @@ globalThis.__xfTesteRevisao = (dados) => {
 globalThis.__xfAcaoRevisao = (acao) => { acaoDaRevisao(acao); return document.getElementById('xf-painel').innerText; };
 
 document.addEventListener('keydown', (e) => {
-  if (!revisao.aberta || !document.documentElement.classList.contains('xf-fim')) return;
+  if (!revisao.aberta || !telaFim.aberta) return;
   const acao = { ArrowLeft: 'ant', ArrowRight: 'prox', Home: 'inicio', End: 'fim', Escape: 'fechar' }[e.key];
   if (!acao) return;
   e.preventDefault();
@@ -798,7 +855,10 @@ function desenharPainel() {
     p.hidden = true;
     return;
   }
-  p.hidden = !config.painel;
+  desenharTelaFim(info);
+  // No fim, a análise vai na tela própria; o painel de baixo sai.
+  p.hidden = !config.painel || terminou;
+  if (p.hidden) return;
   const html = conteudoDoPainel(info, treinadorAtual);
   if (p.innerHTML !== html) p.innerHTML = html;
 }
@@ -973,6 +1033,8 @@ function atualizar() {
   garantir('xf-painel', criarPainel);
   garantir('xf-relogios', criarRelogios);
   garantir('xf-seta', criarSeta);
+  garantir('xf-analise', criarTelaAnalise);
+  garantir('xf-abrir-analise', criarBotaoAnalise);
 
   const raiz = document.documentElement;
   const naInicial = caminho === '/chess-matches' && !!botaoReal('oscar');
