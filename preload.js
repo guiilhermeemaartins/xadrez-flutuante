@@ -983,7 +983,11 @@ function atualizar() {
   raiz.classList.toggle('xf-aguardando', config.foco && naInicial && aguardandoPartida);
 
   let focoNaPartida = false;
-  if (config.foco && naPartida && partidaTerminou) {
+  // O layout de fim (tabuleiro some, painel clicável) só entra quando o
+  // próprio Duolingo mostra o resultado (rodapé "blame" com CONTINUAR). Se o
+  // app achar que acabou e o Duolingo não, o tabuleiro continua jogável.
+  const telaDeResultado = !!document.querySelector('[data-test^="blame"]');
+  if (config.foco && naPartida && partidaTerminou && telaDeResultado) {
     const alvos = alvosDoFim();
     if (alvos.length) {
       marcar(alvos);
@@ -998,7 +1002,7 @@ function atualizar() {
       focoNaPartida = true;
     }
   }
-  raiz.classList.toggle('xf-fim', focoNaPartida && partidaTerminou);
+  raiz.classList.toggle('xf-fim', focoNaPartida && partidaTerminou && telaDeResultado);
   if (!focoNaPartida) limparMarcas();
   raiz.classList.toggle('xf-foco-partida', focoNaPartida);
   // Com a confirmação de desistir (ou outra gaveta) aberta, painel e seta saem da frente.

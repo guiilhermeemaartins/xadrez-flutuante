@@ -452,10 +452,14 @@ function analisar(estado) {
   const { jogo, lancesOk } = reconstruir(estado);
   const minhaCor = estado.playerColor === 'white' ? 'w' : 'b';
   const contraOscar = typeof estado.id === 'string' && estado.id.startsWith('bot|');
-  // "vivo" é o status do desafio na página ("playing" durante a partida);
-  // "status" é o que veio do servidor quando a partida abriu.
-  const terminou = (!!estado.vivo && estado.vivo !== 'playing') ||
-    (!!estado.status && estado.status !== 'active') || !!estado.outcome;
+  // Só conta como terminada com um sinal claro de fim: um resultado, um motivo
+  // de fim ou o status "completed". Antes, qualquer status diferente de
+  // "playing"/"active" contava, e partidas contra pessoas ainda esperando o
+  // primeiro lance apareciam como encerradas (o painel de fim cobria as
+  // peças). "vivo" é o status do desafio na página; "status", o do servidor.
+  const FIM = new Set(['completed', 'complete', 'finished', 'ended']);
+  const terminou = !!estado.outcome || !!estado.endCondition ||
+    FIM.has(String(estado.vivo || '').toLowerCase()) || FIM.has(String(estado.status || '').toLowerCase());
 
   // A boardFen da página é a posição de quando a partida abriu, não a atual;
   // a posição atual vem dos lances reconstruídos.
@@ -485,6 +489,7 @@ function analisar(estado) {
 function salvarPartida(estado, info) {
   if (!info.terminou || !info.id || partidasSalvas.has(info.id)) return;
   if (!info.lancesOk) return; // sem a lista de lances não dá para analisar depois
+  if ((estado.moveHistory || []).length < 2) return; // nada para analisar (partida abortada)
 
   const { jogo } = reconstruir(estado);
   jogo.header(

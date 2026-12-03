@@ -406,11 +406,14 @@ class Treinador {
     // Fim da partida (contra o Óscar ou contra pessoas): análise completa.
     if (info.terminou) {
       this.sugestao = null;
-      if (info.lancesOk) this.analisarPartida(info, jogo);
-      else this.analises.set(info.id, { erro: 'Não consegui ler os lances desta partida para analisar.' });
+      if (!info.lancesOk) this.analises.set(info.id, { erro: 'Não consegui ler os lances desta partida para analisar.' });
+      else if (jogo.history().length < 2) this.analises.set(info.id, { erro: 'A partida terminou sem lances: não há o que analisar.' });
+      else this.analisarPartida(info, jogo);
       this.publicar();
       return;
     }
+    // Partida em andamento: uma análise de "fim" desta partida não vale mais.
+    this.analises.delete(info.id);
     if (!info.contraOscar) {
       this.enviar({ modo: 'pessoa' });
       return;

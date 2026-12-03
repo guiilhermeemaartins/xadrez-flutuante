@@ -17,6 +17,8 @@
     "productName": "Xadrez",
     "files": [
       "**/*",
+      "!dist/**",
+      "!dist-novo/**",
       "!node_modules/stockfish/bin/stockfish-19.*",
       "!node_modules/stockfish/bin/stockfish-19-single.*",
       "!node_modules/stockfish/bin/stockfish-19-lite.*",
