@@ -716,6 +716,7 @@ function htmlRevisao(r, adversario) {
     info = `<div class="xf-rev-lance xf-c-${esc(p.classe || 'bom')}"><b>${esc(p.numero)} ${esc(p.san)}</b> (você)` +
       (p.texto ? ` · <strong>${esc(p.texto)}</strong>` : '') +
       (p.melhorSan && ERRO_DE_VERDADE.has(p.classe) ? ` · melhor era <b>${esc(p.melhorSan)}</b> (seta verde)` : '') + '</div>' +
+      (p.porque ? `<div class="xf-porque"><b>Por quê:</b> ${esc(p.porque)}</div>` : '') +
       (p.respostaDele ? `<div class="xf-aviso">Depois disso o motor esperava: ${esc(p.respostaDele)}</div>` : '');
   } else {
     info = `<div class="xf-rev-lance"><b>${esc(p.numero)} ${esc(p.san)}</b> (${esc(adversario)})</div>`;
@@ -773,7 +774,8 @@ function htmlAnalise(a) {
   if (a.revisar && a.revisar.length) {
     partes.push('<div class="xf-revisar-titulo">Para revisar</div><ul class="xf-revisar">' +
       a.revisar.map((r) => `<li class="xf-c-${r.classe}"><b>${esc(r.numero)} ${esc(r.san)}</b> <strong>${esc(r.texto)}</strong>` +
-        (r.melhorSan ? ` <span>· melhor era <b>${esc(r.melhorSan)}</b></span>` : '') + '</li>').join('') +
+        (r.melhorSan ? ` <span>· melhor era <b>${esc(r.melhorSan)}</b></span>` : '') +
+        (r.porque ? `<div class="xf-porque">${esc(r.porque)}</div>` : '') + '</li>').join('') +
       '</ul>');
   } else {
     partes.push('<div class="xf-aviso">Nenhum erro: todos os seus lances foram bons.</div>');

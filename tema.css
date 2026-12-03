@@ -574,6 +574,18 @@ html, body, * {
 :is(#xf-painel, #xf-analise) .xf-rev-lance.xf-c-erro strong { color: #ffad42; }
 :is(#xf-painel, #xf-analise) .xf-rev-lance.xf-c-grave strong { color: #ff7a7a; }
 
+/* O porquê do erro (vem das linhas do motor conferidas no tabuleiro). */
+:is(#xf-painel, #xf-analise) .xf-porque {
+  margin-top: 4px;
+  padding: 5px 7px;
+  border-left: 3px solid #79e01f;
+  border-radius: 4px;
+  background: rgba(121, 224, 31, 0.08);
+  color: #dfe8ec;
+  line-height: 1.35;
+}
+:is(#xf-painel, #xf-analise) ul.xf-revisar li .xf-porque { font-size: 0.92em; margin-bottom: 2px; }
+
 /* ===== Tela da análise (fim da partida) =====
    Por cima de tudo e toda clicável; "Voltar à tela do Duolingo" fecha e o
    botão "📊 Análise" no canto reabre. */

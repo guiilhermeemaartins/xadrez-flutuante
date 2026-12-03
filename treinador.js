@@ -86,7 +86,7 @@ function motivos(fen, uci, linha) {
   if (m.captured) {
     const defendida = antes.attackers(m.to, outra).length > 0;
     if (!defendida) lista.push(`Captura ${O[m.captured]} em ${m.to} de graça`);
-    else if (VALOR[m.captured] > VALOR[m.piece]) lista.push(`Troca ${O[m.piece]} por ${O[m.captured]} (ganha material)`);
+    else if (VALOR[m.captured] > VALOR[m.piece]) lista.push(`Troca ${O[m.piece]} ${PELO[m.captured]} (ganha material)`);
     else lista.push(`Captura ${O[m.captured]} em ${m.to}`);
   }
 
@@ -193,6 +193,120 @@ function pecasEmPerigo(j, cor) {
     }
   }
   return lista;
+}
+
+// ===== Por que o seu lance foi pior (revisão) =====
+// O Stockfish só dá a nota e a linha que ele espera. O porquê sai de jogar
+// essas linhas no chess.js e ver o que acontece: quem perde peça, se há mate,
+// o que o melhor lance (ou a resposta do adversário) ameaça.
+
+// Material que muda ao longo de uma linha, do ponto de vista de `eu`. Não
+// para no meio de uma troca: se o último lance contado foi captura, segue um
+// pouco mais.
+function saldoDaLinha(fen, pv, eu, max = 8) {
+  const j = new Chess(fen);
+  const r = { saldo: 0, ganhas: [], perdidas: [], sans: [] };
+  let captura = false;
+  for (let k = 0; k < pv.length; k++) {
+    if (k >= max && (!captura || k >= max + 4)) break;
+    let m;
+    try { m = j.move({ from: pv[k].slice(0, 2), to: pv[k].slice(2, 4), promotion: pv[k][4] }); } catch { break; }
+    r.sans.push(sanPt(m.san));
+    const sinal = m.color === eu ? 1 : -1;
+    if (m.captured) {
+      r.saldo += sinal * VALOR[m.captured];
+      (sinal > 0 ? r.ganhas : r.perdidas).push({ tipo: m.captured, casa: m.to });
+    }
+    if (m.promotion) r.saldo += sinal * (VALOR[m.promotion] - 1);
+    captura = !!m.captured;
+    if (captura) r.ate = k + 1;
+  }
+  // Trocas (peças de mesmo valor tomadas dos dois lados) se anulam: sobra só
+  // o que de fato muda de dono.
+  const ganhas = r.ganhas.slice();
+  r.perdidas = r.perdidas.filter((p) => {
+    const i = ganhas.findIndex((g) => VALOR[g.tipo] === VALOR[p.tipo]);
+    if (i < 0) return true;
+    ganhas.splice(i, 1);
+    return false;
+  });
+  r.ganhas = ganhas;
+  return r;
+}
+
+// A linha até a última captura (no mínimo `min` lances, no máximo 8).
+const trecho = (sans, ate, inicio, min) => sans.slice(inicio, Math.min(8, Math.max(min, ate || 0))).join(' ');
+
+const PELO = { p: 'pelo peão', n: 'pelo cavalo', b: 'pelo bispo', r: 'pela torre', q: 'pela dama' };
+const maiorPeca = (pecas) => pecas.slice().sort((x, y) => VALOR[y.tipo] - VALOR[x.tipo])[0];
+
+// "a torre em e1 pelo bispo", "o cavalo em f6", "2 peões de material".
+function material(ganhos, perdas, dif) {
+  const g = maiorPeca(ganhos);
+  if (g && VALOR[g.tipo] >= 3) {
+    const p = maiorPeca(perdas);
+    return `${O[g.tipo]} em ${g.casa}${p && VALOR[p.tipo] < VALOR[g.tipo] ? ` ${PELO[p.tipo]}` : ''}`;
+  }
+  return dif >= 2 ? `${dif} peões de material` : 'um peão';
+}
+
+const minuscula = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+const GENERICO = new Set(['Melhora a posição das peças']);
+
+// Uma ou duas frases curtas. m: lance do histórico (verbose); antes/depois:
+// análises do motor da posição antes e depois do seu lance.
+// Devolve { texto, mostraLinha } (mostraLinha: a frase já cita a linha dele).
+function porqueDoLance(m, antes, depois, eu) {
+  const uci = m.from + m.to + (m.promotion || '');
+  const lDepois = depois.linhas[0] || {};
+  const lAntes = antes.linhas[0] || {};
+  const minha = saldoDaLinha(m.before, [uci, ...(lDepois.pv || [])], eu);
+  const melhor = saldoDaLinha(m.before, lAntes.pv || (antes.melhor ? [antes.melhor] : []), eu);
+  const san = sanPt(m.san);
+  const melhorSan = melhor.sans[0];
+  const resposta = trecho(minha.sans, minha.ate, 1, 4);
+  const frases = [];
+  let citaLinha = false;
+
+  // Só o que é diferente entre as duas linhas conta (as duas podem recapturar
+  // a mesma peça, por exemplo).
+  const mesma = (lista) => (p) => !lista.some((q) => q.tipo === p.tipo && q.casa === p.casa);
+  const dif = melhor.saldo - minha.saldo;
+  const soPerdeNaMinha = minha.perdidas.filter(mesma(melhor.perdidas));
+  const soGanhaNaMelhor = melhor.ganhas.filter(mesma(minha.ganhas));
+  let falouDoMaterial = false;
+
+  if (lDepois.mate != null && lDepois.mate > 0) {
+    frases.push(`${san} deixa o adversário dar mate em ${lDepois.mate} (${resposta}).`);
+    citaLinha = true;
+  } else if (dif >= 1 && soPerdeNaMinha.length) {
+    frases.push(`Depois de ${san}, o adversário ganha ${material(soPerdeNaMinha, minha.ganhas.filter(mesma(melhor.ganhas)), dif)} (${resposta}).`);
+    citaLinha = falouDoMaterial = true;
+  }
+
+  if (melhorSan) {
+    if (lAntes.mate != null && lAntes.mate > 0) {
+      frases.push(`${melhorSan} levava a mate em ${lAntes.mate} (${melhor.sans.slice(0, 5).join(' ')}).`);
+    } else if (dif >= 1 && !falouDoMaterial && soGanhaNaMelhor.length) {
+      frases.push(`${melhorSan} ganhava ${material(soGanhaNaMelhor, melhor.perdidas.filter(mesma(minha.perdidas)), dif)} (${trecho(melhor.sans, melhor.ate, 0, 4)}).`);
+    } else {
+      const ms = motivos(m.before, antes.melhor, lAntes).filter((x) => !GENERICO.has(x));
+      if (ms.length) frases.push(`${melhorSan}: ${ms.map(minuscula).join('; ')}.`);
+    }
+  }
+
+  // Nenhuma perda de material: mostra o que a resposta do adversário faz.
+  if (!citaLinha && depois.melhor) {
+    const r = motivos(m.after, depois.melhor, lDepois).filter((x) => !GENERICO.has(x));
+    if (r.length && minha.sans[1]) {
+      frases.push(`Depois de ${san}, ele responde ${minha.sans[1]}: ${r.map(minuscula).join('; ')}.`);
+      citaLinha = true;
+    }
+  }
+  if (frases.length < 2 && dif < 1) {
+    frases.push('Não perde peça na hora: a diferença é de posição, segundo o motor.');
+  }
+  return { texto: frases.slice(0, 2).join(' '), citaLinha };
 }
 
 function historicoSan(hist, max = 24) {
@@ -308,7 +422,7 @@ function partidaAnotada(hist, lances) {
 }
 
 function pedidoDoFeedback({ info, hist, lances, resultado, precisao, contagem, revisar, adversario, seguiuDica, precisaoPropria, perfil }) {
-  const linhas = revisar.map((r) => `- ${r.numero} ${r.san} (${r.texto}, na ${r.fase}, perdeu cerca de ${(r.perda / 100).toFixed(1).replace('.', ',')} peões): o melhor era ${r.melhorSan}. Depois do lance do aluno, o motor esperava: ${r.respostaDele || '(indisponível)'}. Peças do aluno em perigo depois do lance: ${r.emPerigo || 'nenhuma'}.`);
+  const linhas = revisar.map((r) => `- ${r.numero} ${r.san} (${r.texto}, na ${r.fase}, perdeu cerca de ${(r.perda / 100).toFixed(1).replace('.', ',')} peões): o melhor era ${r.melhorSan}. Depois do lance do aluno, o motor esperava: ${r.respostaDele || '(indisponível)'}. Peças do aluno em perigo depois do lance: ${r.emPerigo || 'nenhuma'}.${r.porque ? ` Conferido no tabuleiro: ${r.porque}` : ''}`);
   const dica = seguiuDica
     ? `Atenção: o app mostrava o melhor lance ao vivo e o aluno jogou exatamente a dica em ${seguiuDica} de ${lances.length} lances. ${precisaoPropria != null ? `Nos lances que ele escolheu sozinho, a precisão foi ${precisaoPropria}%.` : 'Ele não escolheu nenhum lance sozinho.'} Comente isso com tato: o objetivo é aprender a achar os lances sem a dica.`
     : null;
@@ -539,6 +653,10 @@ class Treinador {
       const foiOMelhor = antes.melhor === uci;
       const c = classificar(perda, foiOMelhor);
       const emPerigo = pecasEmPerigo(new Chess(m.after), eu);
+      let porque = null;
+      if (CLASSES_COM_EXPLICACAO.has(c.classe) && !foiOMelhor && antes.melhor) {
+        try { porque = porqueDoLance(m, antes, depois, eu); } catch { /* posição estranha: fica sem o porquê */ }
+      }
       lances.push({
         indice: i,
         numero: `${Math.floor(i / 2) + 1}.${eu === 'b' ? '..' : ''}`,
@@ -553,6 +671,8 @@ class Treinador {
         respostaDele: pvEmSan(m.after, (depois.linhas[0] && depois.linhas[0].pv) || [], 3).join(' '),
         emPerigo: emPerigo.join('; '),
         deixouPeca: emPerigo.length > 0,
+        porque: porque && porque.texto,
+        porqueCitaLinha: !!(porque && porque.citaLinha),
         // Você jogou exatamente o lance que a dica mostrava?
         seguiuDica: sugeridas ? sugeridas.get(m.before) === uci : null, // null = não se sabe
       });
@@ -576,7 +696,8 @@ class Treinador {
         if (l) {
           Object.assign(p, { classe: l.classe, texto: l.texto, melhorSan: l.melhorSan });
           if (l.melhorUci) { p.melhorDe = l.melhorUci.slice(0, 2); p.melhorPara = l.melhorUci.slice(2, 4); }
-          if (CLASSES_COM_EXPLICACAO.has(l.classe) && l.respostaDele) p.respostaDele = l.respostaDele;
+          if (l.porque) p.porque = l.porque;
+          if (CLASSES_COM_EXPLICACAO.has(l.classe) && l.respostaDele && !l.porqueCitaLinha) p.respostaDele = l.respostaDele;
         }
         return p;
       }),
