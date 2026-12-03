@@ -857,7 +857,7 @@ function menuBandeja() {
       click: (item) => { prefs.dicas = item.checked; enviarConfig(); salvarConfig(); },
     },
     { label: 'Tamanho', submenu: [0.6, 0.7, 0.8, 0.9, 1].map(zoom) },
-    { label: 'Opacidade', submenu: [1, 0.9, 0.8, 0.7].map(opacidade) },
+    { label: 'Opacidade', submenu: [1, 0.9, 0.8, 0.7, 0.6, 0.5].map(opacidade) },
     { type: 'separator' },
     {
       label: 'Análise da IA no fim da partida',
