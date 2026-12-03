@@ -114,6 +114,7 @@ function leitorDaPagina() {
   }
 
   let ultimo = '';
+  let ultimoEnvio = 0;
   setInterval(() => {
     let estado = null;
     try {
@@ -142,9 +143,13 @@ function leitorDaPagina() {
       }
     } catch (e) { /* estrutura mudou: segue sem estado */ }
 
+    // Manda quando muda e, por segurança, a cada 5 s mesmo sem mudança: se
+    // uma mensagem se perder, o painel e os relógios voltam sozinhos.
     const texto = JSON.stringify(estado);
-    if (texto !== ultimo) {
+    const agora = Date.now();
+    if (texto !== ultimo || (estado && agora - ultimoEnvio > 5000)) {
       ultimo = texto;
+      ultimoEnvio = agora;
       window.postMessage({ __xf: 'estado', estado }, location.origin);
     }
   }, 400);
@@ -461,7 +466,7 @@ let escala = 1;
 // Parte da altura da janela guardada para o painel do treinador. O tabuleiro
 // encolhe (scale) para caber no resto. Não varia com o tamanho do texto, para
 // o tabuleiro não ficar mudando de tamanho a cada explicação.
-const RESERVA_DO_PAINEL = 0.4;
+const RESERVA_DO_PAINEL = 0.27;
 
 function soltarTabuleiro() {
   if (blocoDeslocado) {
@@ -491,10 +496,15 @@ function subirTabuleiro(tabuleiro, alvos) {
     : 0;
   const topoDesejado = baseDaBarra + FOLGA;
 
-  // Escala: o tabuleiro tem que caber entre a barra e o espaço do painel.
+  // Escala: o tabuleiro ocupa o espaço entre a barra e o painel. Pode encolher
+  // (janela baixa) ou crescer até 25% além do tamanho do Duolingo (janela
+  // alta), sem passar da largura da janela.
   const ladoNatural = (tabuleiro.getBoundingClientRect().width / escala) * LADO_DO_TABULEIRO;
   const disponivel = innerHeight - topoDesejado - Math.round(innerHeight * RESERVA_DO_PAINEL) - 8;
-  const novaEscala = ladoNatural ? Math.max(0.45, Math.min(1, disponivel / ladoNatural)) : 1;
+  const largura = innerWidth - 16;
+  const novaEscala = ladoNatural
+    ? Math.max(0.45, Math.min(1.25, disponivel / ladoNatural, largura / ladoNatural))
+    : 1;
   const mudouEscala = Math.abs(novaEscala - escala) > 0.01;
   if (mudouEscala) escala = novaEscala;
 
@@ -852,7 +862,7 @@ function desenharSeta() {
   linha.setAttribute('y2', y2 - ((y2 - y1) / d) * recuo);
 }
 
-// O painel fica logo abaixo do tabuleiro, sem cobri-lo.
+// O painel fica embaixo, sem cobrir o tabuleiro.
 function posicionarPainel() {
   const p = document.getElementById('xf-painel');
   if (!p || p.hidden) return;
@@ -867,12 +877,13 @@ function posicionarPainel() {
     p.style.setProperty('--xf-alt', `${Math.max(80, base - topo)}px`);
     return;
   }
+  // Durante a partida: preso embaixo da janela (como no CSS), podendo crescer
+  // para cima até encostar no tabuleiro. O espaço que sobrar fica entre os dois.
   const caixa = caixaDoTabuleiro();
-  const topo = caixa ? caixa.top + caixa.lado + 14 : null;
-  const cabe = topo && innerHeight - topo > 90;
-  p.style.top = cabe ? `${topo}px` : '';
-  p.style.bottom = cabe ? 'auto' : ''; // com o topo fixo, a altura segue o conteúdo
-  p.style.maxHeight = cabe ? `${innerHeight - topo - 10}px` : '';
+  const topo = caixa ? caixa.top + caixa.lado + 12 : null;
+  p.style.top = '';
+  p.style.bottom = '';
+  p.style.maxHeight = topo && innerHeight - topo > 90 ? `${innerHeight - topo - 10}px` : '';
 }
 
 // ===== Relógios de 10 minutos por jogador =====
@@ -1042,9 +1053,10 @@ if (ATIVO) {
   ipcRenderer.on('xf:config', (_e, c) => { config = { ...config, ...c }; atualizar(); desenharPainel(); });
   ipcRenderer.on('xf:painel', (_e, info) => {
     infoAtual = info;
-    desenharPainel();
-    desenharRelogios();
-    desenharSeta();
+    // Cada parte isolada: um erro no painel não apaga relógios nem seta.
+    for (const desenhar of [desenharRelogios, desenharPainel, desenharSeta]) {
+      try { desenhar(); } catch (e) { console.warn('xadrez-flutuante:', e && e.message); }
+    }
   });
   ipcRenderer.on('xf:importacao', (_e, estado) => {
     importacao = estado;

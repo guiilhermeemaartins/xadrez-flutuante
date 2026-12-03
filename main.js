@@ -4,6 +4,11 @@ const {
 } = require('electron');
 const path = require('path');
 const fs = require('fs');
+
+// Mesma pasta de dados no "npm start" e no Xadrez.exe (o nome do produto
+// mudaria a pasta para %APPDATA%\Xadrez): login, partidas, perfil e chaves
+// ficam num lugar só. Tem que vir antes do bloqueio de instância única.
+app.setPath('userData', path.join(app.getPath('appData'), 'xadrez-flutuante'));
 const { Chess } = require('chess.js');
 const { Motor } = require('./motor');
 const { Treinador } = require('./treinador');

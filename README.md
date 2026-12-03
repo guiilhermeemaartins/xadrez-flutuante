@@ -15,6 +15,14 @@ Precisa do **Node.js 22.12 ou mais novo**.
 Na primeira vez, faça login no Duolingo dentro da janela. Depois o login
 fica salvo.
 
+## Executável
+
+    npm run dist
+
+Gera `dist/Xadrez.exe` (portátil, não precisa instalar). Ele usa a mesma
+pasta de dados do `npm start` (`%APPDATA%­rez-flutuante`): login,
+partidas, perfil e chaves valem para os dois. Não rode os dois ao mesmo tempo.
+
 ## Uso
 
 | Ação | Como |
@@ -60,6 +68,10 @@ pontinho verde acende quando é a sua vez numa partida.
   no fim, com a partida inteira anotada (?! ? ??) numa mensagem só; durante
   o jogo ficam o Stockfish e os motivos por regras. "IA também a cada lance"
   na bandeja liga a explicação lance a lance (estoura o plano gratuito).
+- Revisão lance a lance: no fim de qualquer partida, "Revisar lance a lance"
+  abre um tabuleiro próprio para andar pela partida (botões ou setas do
+  teclado), com a nota de cada lance seu e uma seta verde no lance que o
+  Stockfish jogaria quando o seu não foi o melhor; "Próximo erro" pula direto.
 - Fase 4: quando a partida acaba (contra o Óscar ou contra pessoas), o
   tabuleiro dá lugar à análise: resultado, precisão (fórmula do Lichess),
   contagem de lances por classe, os 3 lances que mais custaram com o melhor
