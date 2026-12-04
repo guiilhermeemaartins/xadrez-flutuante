@@ -1,14 +1,16 @@
-// Gera icon.png: tabuleiro 4x4 em verde dentro de um quadrado arredondado.
-// Rode com `npm run icone` se quiser ajustar cor ou formato.
+// Gera icon.png: o peão verde do logo (o mesmo de bolha.html) num quadrado
+// escuro de cantos arredondados. Rode com `npm run icone` se quiser ajustar.
 const zlib = require('zlib');
 const fs = require('fs');
 const path = require('path');
 
 const TAM = 256;
-const ESCURA = [88, 167, 0];    // casa escura
-const CLARA = [215, 255, 184];  // casa clara
-const MARGEM = 16;
-const RAIO = 40;
+const FUNDO = [19, 31, 36];     // #131f24, o fundo da bolha
+const BORDA = [55, 70, 79];     // #37464f, o contorno da bolha
+const PECA = [88, 204, 2];      // #58cc02, o verde do peão
+const MARGEM = 12;
+const RAIO = 52;
+const ESPESSURA_BORDA = 6;
 const AMOSTRAS = 4;             // supersampling p/ suavizar as bordas
 
 // distância assinada até um retângulo de cantos arredondados
@@ -18,28 +20,75 @@ function distRetangulo(px, py, cx, cy, larg, alt, raio) {
   return Math.hypot(dx, dy) - raio;
 }
 
+// ---- o peão, nas coordenadas do viewBox 24x24 do SVG da bolha ----
+// Corpo: M10 12.6 h4 c.1 2.4 .9 4.2 2.3 5.6 H7.7 c1.4-1.4 2.2-3.2 2.3-5.6 z
+function bezier(p0, p1, p2, p3, n) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, u = 1 - t;
+    pts.push([
+      u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+      u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1],
+    ]);
+  }
+  return pts;
+}
+const corpo = [
+  ...bezier([14, 12.6], [14.1, 15], [14.9, 16.8], [16.3, 18.2], 24),
+  ...bezier([7.7, 18.2], [9.1, 16.8], [9.9, 15], [10, 12.6], 24),
+];
+function dentroPoligono(x, y, pts) {
+  let dentro = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i], [xj, yj] = pts[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) dentro = !dentro;
+  }
+  return dentro;
+}
+const retArred = (x, y, rx, ry, w, h, r) => distRetangulo(x, y, rx + w / 2, ry + h / 2, w, h, r) <= 0;
+const dentroPeao = (u, v) =>
+  Math.hypot(u - 12, v - 6.3) <= 3.3 ||
+  retArred(u, v, 8.6, 10.2, 6.8, 1.9, 0.95) ||
+  dentroPoligono(u, v, corpo) ||
+  retArred(u, v, 6, 18.6, 12, 2.6, 1.3);
+
+// O peão ocupa y 3..21.2 no viewBox; aqui ele vai ocupar ~70% da altura.
+const ESCALA = (TAM * 0.70) / 18.2;
+const paraViewBox = (x, y) => [12 + (x - TAM / 2) / ESCALA, 12.1 + (y - TAM / 2) / ESCALA];
+
 const lado = TAM - 2 * MARGEM;
-const dentro = (x, y) => distRetangulo(x, y, TAM / 2, TAM / 2, lado, lado, RAIO) <= 0;
-const corDe = (x, y) => {
-  const col = Math.floor(((x - MARGEM) / lado) * 4);
-  const lin = Math.floor(((y - MARGEM) / lado) * 4);
-  return (col + lin) % 2 === 0 ? CLARA : ESCURA;
-};
+// Cor e cobertura de um ponto; null fora do quadrado.
+function amostra(x, y) {
+  const d = distRetangulo(x, y, TAM / 2, TAM / 2, lado, lado, RAIO);
+  if (d > 0) return null;
+  if (d > -ESPESSURA_BORDA) return BORDA;
+  const [u, v] = paraViewBox(x, y);
+  return dentroPeao(u, v) ? PECA : FUNDO;
+}
 
 // ---- monta os pixels RGBA ----
 const bruto = Buffer.alloc(TAM * (TAM * 4 + 1)); // +1 byte de filtro por linha
+const N = AMOSTRAS * AMOSTRAS;
 for (let y = 0; y < TAM; y++) {
   const base = y * (TAM * 4 + 1);
   bruto[base] = 0; // filtro "none"
   for (let x = 0; x < TAM; x++) {
     let cobertura = 0;
+    const soma = [0, 0, 0];
     for (let sy = 0; sy < AMOSTRAS; sy++)
-      for (let sx = 0; sx < AMOSTRAS; sx++)
-        if (dentro(x + (sx + 0.5) / AMOSTRAS, y + (sy + 0.5) / AMOSTRAS)) cobertura++;
-    const cor = corDe(x + 0.5, y + 0.5);
+      for (let sx = 0; sx < AMOSTRAS; sx++) {
+        const cor = amostra(x + (sx + 0.5) / AMOSTRAS, y + (sy + 0.5) / AMOSTRAS);
+        if (!cor) continue;
+        cobertura++;
+        soma[0] += cor[0]; soma[1] += cor[1]; soma[2] += cor[2];
+      }
     const p = base + 1 + x * 4;
-    bruto[p] = cor[0]; bruto[p + 1] = cor[1]; bruto[p + 2] = cor[2];
-    bruto[p + 3] = Math.round((cobertura / (AMOSTRAS * AMOSTRAS)) * 255);
+    if (cobertura) {
+      bruto[p] = Math.round(soma[0] / cobertura);
+      bruto[p + 1] = Math.round(soma[1] / cobertura);
+      bruto[p + 2] = Math.round(soma[2] / cobertura);
+    }
+    bruto[p + 3] = Math.round((cobertura / N) * 255);
   }
 }
 
