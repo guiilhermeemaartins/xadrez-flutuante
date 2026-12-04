@@ -460,6 +460,37 @@ html, body, * {
 #xf-perfil-tela .xf-historico .xf-h-v { background: #58cc02; }
 #xf-perfil-tela .xf-historico .xf-h-d { background: #ff4b4b; }
 #xf-perfil-tela .xf-legenda { color: #6f8590; font-size: 11px; }
+
+/* Lista "Revisar partidas": cada partida abre a revisão lance a lance. */
+#xf-perfil-tela .xf-dica-lista { font-size: 12px; }
+#xf-perfil-tela .xf-lista-partidas { display: flex; flex-direction: column; gap: 4px; }
+#xf-perfil-tela button.xf-partida {
+  display: grid;
+  grid-template-columns: 58px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #37464f;
+  border-left: 4px solid #6f8590;
+  border-radius: 10px;
+  background: #131f24;
+  color: #dfe8ec;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+#xf-perfil-tela button.xf-partida:hover { background: #1a2a31; }
+#xf-perfil-tela button.xf-partida.xf-h-v { border-left-color: #58cc02; }
+#xf-perfil-tela button.xf-partida.xf-h-d { border-left-color: #ff4b4b; }
+#xf-perfil-tela button.xf-partida b { font-size: 12px; }
+#xf-perfil-tela button.xf-partida.xf-h-v b { color: #79e01f; }
+#xf-perfil-tela button.xf-partida.xf-h-d b { color: #ff7a7a; }
+#xf-perfil-tela button.xf-partida span { display: flex; flex-direction: column; min-width: 0; }
+#xf-perfil-tela button.xf-partida small { color: #8a9ba4; font-size: 11px; }
+#xf-perfil-tela button.xf-partida i { font-style: normal; text-align: right; display: flex; flex-direction: column; }
+#xf-perfil-tela button.xf-partida em { font-style: normal; color: #ffad42; font-size: 11px; }
 #xf-perfil-tela .xf-barra {
   display: grid;
   grid-template-columns: 78px 1fr 72px;

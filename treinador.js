@@ -296,6 +296,11 @@ function porqueDoLance(m, antes, depois, eu) {
   }
 
   // Nenhuma perda de material: mostra o que a resposta do adversário faz.
+  if (!citaLinha && depois.melhor && m.captured && depois.melhor.slice(2, 4) === m.to && minha.sans[1]) {
+    // Ele só retoma a peça que acabou de capturar: é troca, não "de graça".
+    frases.push(`Depois de ${san}, ele retoma com ${minha.sans[1]} (troca).`);
+    citaLinha = true;
+  }
   if (!citaLinha && depois.melhor) {
     const r = motivos(m.after, depois.melhor, lDepois).filter((x) => !GENERICO.has(x));
     if (r.length && minha.sans[1]) {
@@ -785,6 +790,28 @@ class Treinador {
     const a = { ...Treinador.resumir(lances), resultado: textoResultado(info, j), feedback: null };
     this.registrar(partida.id, info, a, lances, null, partida.data);
     return true;
+  }
+
+  // Revisão lance a lance de uma partida gravada (lista do perfil), com a
+  // mesma profundidade do fim da partida. Sem IA. aoAvancar(feitos, total).
+  async revisaoDeRegistro(partida, aoAvancar) {
+    const j = new Chess();
+    try {
+      for (const u of partida.lances) j.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] });
+    } catch { return null; }
+    const eu = partida.minhaCor === 'brancas' ? 'w' : 'b';
+    const hist = j.history({ verbose: true });
+    const total = hist.filter((m) => m.color === eu).length;
+    const lances = await this.avaliarLances(hist, eu, (feitos) => { if (aoAvancar) aoAvancar(feitos, total); }, null, 350);
+    if (!lances) return null;
+    const info = { adversario: partida.adversario, minhaCorLetra: eu, resultado: partida.resultado, fim: partida.fim };
+    return {
+      ...Treinador.resumir(lances),
+      meusLances: lances.length,
+      estado: 'pronta',
+      resultado: textoResultado(info, j),
+      revisao: Treinador.dadosDaRevisao(hist, lances, eu),
+    };
   }
 
   // Grava a análise (base do perfil do jogador, fase 5).

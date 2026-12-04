@@ -208,6 +208,7 @@ function criarInicio() {
     const acao = e.target.closest('[data-acao]');
     if (!acao) return;
     if (acao.dataset.acao === 'buscar') { importarHistorico({ manual: true }); return; }
+    if (acao.dataset.acao === 'rever') { abrirAntiga(acao.dataset.id); return; }
     tela.classList.toggle('xf-vendo-perfil', acao.dataset.acao === 'perfil');
   });
   setTimeout(desenharPerfil, 0);
@@ -285,6 +286,14 @@ async function importarHistorico({ manual = false } = {}) {
 }
 
 const PLACAR = { v: 'vitória', d: 'derrota', e: 'empate' };
+const RESULTADO_CURTO = { v: 'Vitória', d: 'Derrota', e: 'Empate' };
+const nomeDoAdversario = (a) => (a === 'Óscar' ? 'Óscar' : !a || a === 'pessoa' ? 'Pessoa' : a);
+function dataCurta(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const dois = (n) => String(n).padStart(2, '0');
+  return `${dois(d.getDate())}/${dois(d.getMonth() + 1)} ${dois(d.getHours())}:${dois(d.getMinutes())}`;
+}
 
 function numerosDoPerfil(p) {
   return '<div class="xf-numeros">' +
@@ -347,6 +356,17 @@ function desenharPerfil() {
       p.historico.map((h) => `<i class="xf-h-${h.placar || 'x'}" style="height:${Math.max(8, h.precisao || 0)}%" ` +
         `title="${esc(PLACAR[h.placar] || 'sem resultado')} · ${h.precisao}% · ${esc(h.adversario)}"></i>`).join('') +
       '</div><div class="xf-legenda">altura = precisão · verde vitória · vermelho derrota · cinza empate</div>');
+  }
+  if (p.recentes && p.recentes.length) {
+    partes.push('<div class="xf-secao">Revisar partidas</div>' +
+      '<div class="xf-fraco xf-dica-lista">Toque numa partida para ver, lance a lance, onde errou e por quê.</div>' +
+      '<div class="xf-lista-partidas">' + p.recentes.map((r) =>
+        `<button type="button" class="xf-partida xf-h-${r.placar || 'x'}" data-acao="rever" data-id="${esc(r.id)}">` +
+        `<b>${esc(RESULTADO_CURTO[r.placar] || '–')}</b>` +
+        `<span>${esc(nomeDoAdversario(r.adversario))} · ${esc(r.minhaCor || '')}<small>${esc(dataCurta(r.data))}</small></span>` +
+        `<i>${r.precisao != null ? `${r.precisao}%` : ''}` +
+        `${r.erros ? `<em>${r.erros} erro${r.erros > 1 ? 's' : ''}</em>` : ''}</i></button>`).join('') +
+      '</div>');
   }
   if (p.foco) partes.push(`<div class="xf-foco"><b>Foco atual:</b> ${esc(p.foco)}</div>`);
   partes.push('<div class="xf-secao">A melhorar</div>' + (p.pontosFracos.length
@@ -584,6 +604,7 @@ function desenharTelaFim(info) {
   const tela = document.getElementById('xf-analise');
   const botao = document.getElementById('xf-abrir-analise');
   if (!tela || !botao) return;
+  if (antiga) { desenharAntiga(); return; } // a revisão de uma partida antiga está aberta
   const terminou = !!(info && info.emPartida && info.terminou);
   if (!terminou) {
     tela.hidden = true;
@@ -613,11 +634,74 @@ const PECAS = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 const ERRO_DE_VERDADE = new Set(['impreciso', 'erro', 'grave']);
 
 function dadosRevisao() {
-  const a = treinadorAtual && treinadorAtual.analise;
+  const a = antiga ? antiga.analise : treinadorAtual && treinadorAtual.analise;
   return a && a.revisao && a.revisao.plies ? a.revisao : null;
 }
 
+// ===== Revisar uma partida antiga (lista do perfil) =====
+// Usa a mesma tela cheia e a mesma revisão lance a lance do fim da partida.
+// O main.js analisa com o Stockfish na primeira vez (com progresso) e guarda.
+let antiga = null; // { id, titulo, adversario, estado, progresso, analise }
+
+async function abrirAntiga(id) {
+  const r = perfilAtual && perfilAtual.recentes ? perfilAtual.recentes.find((x) => x.id === id) : null;
+  const adversario = nomeDoAdversario(r && r.adversario);
+  antiga = {
+    id, adversario, estado: 'carregando', progresso: null, analise: null,
+    titulo: r ? `${adversario} · você de ${r.minhaCor} · ${dataCurta(r.data)}` : 'Partida',
+  };
+  Object.assign(revisao, { partida: `antiga:${id}`, aberta: false, ply: 0 });
+  desenharAntiga();
+  const analise = await ipcRenderer.invoke('xf:revisar-antiga', id).catch(() => null);
+  if (!antiga || antiga.id !== id) return; // fechou ou abriu outra
+  antiga.analise = analise;
+  antiga.estado = analise ? 'pronta' : 'erro';
+  revisao.aberta = !!(analise && analise.revisao); // já entra no lance a lance
+  desenharAntiga();
+}
+
+function fecharAntiga() {
+  antiga = null;
+  revisao.aberta = false;
+  revisao.partida = null;
+  const tela = document.getElementById('xf-analise');
+  if (tela) tela.hidden = true;
+  desenharPainel();
+}
+
+function desenharAntiga() {
+  const tela = document.getElementById('xf-analise');
+  if (!tela || !antiga) return;
+  const botao = document.getElementById('xf-abrir-analise');
+  if (botao) botao.hidden = true;
+  tela.hidden = false;
+  tela.style.setProperty('--xf-alt', `${innerHeight - 40}px`);
+  const topo = `<div class="xf-topo"><span>${esc(antiga.titulo)}</span></div>`;
+  let html;
+  if (antiga.estado === 'carregando') {
+    const p = antiga.progresso;
+    html = topo + '<div class="xf-sug-titulo">Revisão da partida</div>' +
+      `<div class="xf-aviso">Analisando seus lances com o Stockfish… ${p ? `${p.feitos}/${p.total}` : ''}</div>` +
+      '<div class="xf-aviso">Só na primeira vez: depois ela abre na hora.</div>';
+  } else if (antiga.estado === 'erro') {
+    html = topo + '<div class="xf-aviso">Não consegui analisar esta partida.</div>';
+  } else if (revisao.aberta && dadosRevisao()) {
+    html = htmlRevisao(dadosRevisao(), antiga.adversario);
+  } else {
+    html = topo + htmlAnalise(antiga.analise);
+  }
+  html += '<button type="button" class="xf-voltar-duo" data-xf="fechar-antiga">← Voltar ao perfil</button>';
+  if (tela.innerHTML !== html) tela.innerHTML = html;
+}
+
+ipcRenderer.on('xf:revisar-antiga:progresso', (_e, p) => {
+  if (!antiga || antiga.id !== p.id || antiga.estado !== 'carregando') return;
+  antiga.progresso = p;
+  desenharAntiga();
+});
+
 function acaoDaRevisao(acao) {
+  if (acao === 'fechar-antiga') { fecharAntiga(); return; }
   if (acao === 'fechar-analise') {
     telaFim.aberta = false;
     revisao.aberta = false;
@@ -640,7 +724,8 @@ function acaoDaRevisao(acao) {
     if (i < 0) i = achar(0);
     if (i >= 0) revisao.ply = i + 1;
   }
-  desenharPainel();
+  if (antiga) desenharAntiga();
+  else desenharPainel();
 }
 
 // Gancho de teste: simula o fim de uma partida com dados de revisão, para
@@ -657,7 +742,7 @@ globalThis.__xfTesteRevisao = (dados) => {
 globalThis.__xfAcaoRevisao = (acao) => { acaoDaRevisao(acao); return document.getElementById('xf-painel').innerText; };
 
 document.addEventListener('keydown', (e) => {
-  if (!revisao.aberta || !telaFim.aberta) return;
+  if (!revisao.aberta || (!telaFim.aberta && !antiga)) return;
   const acao = { ArrowLeft: 'ant', ArrowRight: 'prox', Home: 'inicio', End: 'fim', Escape: 'fechar' }[e.key];
   if (!acao) return;
   e.preventDefault();

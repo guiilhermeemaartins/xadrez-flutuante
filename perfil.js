@@ -97,6 +97,22 @@ function calcularPerfil(analises, partidas) {
   const anteriores = precisoes.slice(-10, -5);
   perfil.precisaoRecente = recentes.length ? Math.round(media(recentes)) : null;
   perfil.tendencia = anteriores.length >= 2 ? Math.round(media(recentes) - media(anteriores)) : null;
+  // Lista "Revisar partidas": as 20 mais recentes que têm os lances gravados
+  // (dá para refazer a análise lance a lance).
+  const analisePorId = new Map(jogos.map((a) => [a.id, a]));
+  perfil.recentes = perfil.historico.slice(-20).reverse()
+    .filter((h) => partidaPorId.has(h.id) && Array.isArray(partidaPorId.get(h.id).lances))
+    .map((h) => {
+      const a = analisePorId.get(h.id);
+      const c = a.contagem || {};
+      return {
+        id: h.id, data: h.data, placar: h.placar, precisao: h.precisao,
+        adversario: a.adversario, minhaCor: a.minhaCor,
+        lances: partidaPorId.get(h.id).lances.length,
+        erros: (c.erro || 0) + (c.grave || 0),
+        imprecisos: c.impreciso || 0,
+      };
+    });
   perfil.historico = perfil.historico.slice(-10);
 
   // Daqui para baixo, só os lances que você escolheu sozinho.

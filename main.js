@@ -241,6 +241,43 @@ async function completarAnalisesAntigas() {
   }
 }
 
+// ===== Revisar partidas antigas (lista do perfil) =====
+// Clicar numa partida da lista refaz a análise com a profundidade do fim de
+// partida (as antigas foram analisadas rápido, só para o perfil) e monta a
+// revisão lance a lance. Fica guardada em userData/revisoes para abrir na
+// hora da próxima vez. VERSAO_REVISAO muda quando o conteúdo da revisão muda.
+const VERSAO_REVISAO = 2;
+const pastaRevisoes = () => path.join(app.getPath('userData'), 'revisoes');
+const arquivoRevisao = (id) => path.join(pastaRevisoes(), `${String(id).replace(/[^\w.-]/g, '_')}.json`);
+const revisoesEmAndamento = new Map();
+
+ipcMain.handle('xf:revisar-antiga', (e, id) => {
+  if (!daJanela(e) || typeof id !== 'string') return null;
+  try {
+    const salva = JSON.parse(fs.readFileSync(arquivoRevisao(id), 'utf8'));
+    if (salva.versao === VERSAO_REVISAO && salva.analise) return salva.analise;
+  } catch { /* ainda não foi feita */ }
+  if (revisoesEmAndamento.has(id)) return revisoesEmAndamento.get(id);
+  const partida = lerJsonl(arquivoPartidas()).find((p) => p.id === id);
+  if (!partida || !Array.isArray(partida.lances)) return null;
+  const tarefa = treinador.revisaoDeRegistro(partida, (feitos, total) => {
+    if (janela && !janela.isDestroyed()) janela.webContents.send('xf:revisar-antiga:progresso', { id, feitos, total });
+  }).then((analise) => {
+    if (analise) {
+      try {
+        fs.mkdirSync(pastaRevisoes(), { recursive: true });
+        fs.writeFileSync(arquivoRevisao(id), JSON.stringify({ versao: VERSAO_REVISAO, analise }));
+      } catch (err) { console.warn('não consegui guardar a revisão:', err.message); }
+    }
+    return analise;
+  }).catch((err) => {
+    console.warn('não consegui revisar a partida', id, err.message);
+    return null;
+  }).finally(() => revisoesEmAndamento.delete(id));
+  revisoesEmAndamento.set(id, tarefa);
+  return tarefa;
+});
+
 // ===== Importar o histórico do Duolingo =====
 // O preload lista as partidas que o Duolingo guarda e baixa as que faltam;
 // aqui elas viram registros de partidas.jsonl (marcados como importados).
